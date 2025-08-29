@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Application Firewall - Admin Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="waf-container">
+        <!-- Header -->
+        <header class="waf-header">
+            <div class="header-content">
+                <div class="header-left">
+                    <h1>🔥 SecureWAF Pro</h1>
+                    <div class="status-indicator">
+                        <span class="status-dot active"></span>
+                        <span>Protection Active</span>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="real-time-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">Total Requests</span>
+                            <span class="stat-value" id="totalRequests">15,847</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Blocked</span>
+                            <span class="stat-value blocked" id="blockedRequests">234</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Allowed</span>
+                            <span class="stat-value allowed" id="allowedRequests">15,613</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="tab-navigation">
+            <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+            <button class="tab-btn" data-tab="rules">Security Rules</button>
+            <button class="tab-btn" data-tab="logs">Request Logs</button>
+            <button class="tab-btn" data-tab="statistics">Statistics</button>
+            <button class="tab-btn" data-tab="settings">Settings</button>
+            <button class="tab-btn" data-tab="test">Test WAF</button>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Tab -->
+            <div id="dashboard" class="tab-content active">
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3>Live Traffic Monitor</h3>
+                            <div class="traffic-controls">
+                                <button class="btn btn--sm" id="pauseTraffic">Pause</button>
+                                <button class="btn btn--sm btn--outline" id="clearTraffic">Clear</button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="traffic-monitor" id="trafficMonitor">
+                                <!-- Real-time traffic will be displayed here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3>Attack Types Distribution</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container" style="position: relative; height: 250px;">
+                                <canvas id="attackChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3>Recent Blocked IPs</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="blocked-ips-list" id="blockedIpsList">
+                                <!-- Blocked IPs will be displayed here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3>System Performance</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="performance-metrics">
+                                <div class="metric">
+                                    <span class="metric-label">Response Time</span>
+                                    <span class="metric-value">2.3ms</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-label">CPU Usage</span>
+                                    <span class="metric-value">15%</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-label">Memory Usage</span>
+                                    <span class="metric-value">340MB</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-label">Rules Active</span>
+                                    <span class="metric-value" id="activeRulesCount">5</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rules Tab -->
+            <div id="rules" class="tab-content">
+                <div class="rules-header">
+                    <h2>Security Rules Management</h2>
+                    <button class="btn btn--primary" id="addRuleBtn">Add Custom Rule</button>
+                </div>
+                <div class="rules-list" id="rulesList">
+                    <!-- Rules will be dynamically populated -->
+                </div>
+            </div>
+
+            <!-- Logs Tab -->
+            <div id="logs" class="tab-content">
+                <div class="logs-header">
+                    <h2>Request Logs</h2>
+                    <div class="logs-controls">
+                        <input type="text" class="form-control" id="logSearch" placeholder="Search logs...">
+                        <select class="form-control" id="logFilter">
+                            <option value="all">All Requests</option>
+                            <option value="blocked">Blocked Only</option>
+                            <option value="allowed">Allowed Only</option>
+                        </select>
+                        <button class="btn btn--outline" id="clearLogs">Clear Logs</button>
+                    </div>
+                </div>
+                <div class="logs-container">
+                    <table class="logs-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>IP Address</th>
+                                <th>Method</th>
+                                <th>URL</th>
+                                <th>Status</th>
+                                <th>Rule Triggered</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logsTableBody">
+                            <!-- Log entries will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Statistics Tab -->
+            <div id="statistics" class="tab-content">
+                <div class="statistics-header">
+                    <h2>Security Statistics & Reports</h2>
+                </div>
+                <div class="statistics-grid">
+                    <div class="stats-card">
+                        <h3>Traffic Overview</h3>
+                        <div class="chart-container" style="position: relative; height: 300px;">
+                            <canvas id="trafficChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="stats-card">
+                        <h3>Top Attack Sources</h3>
+                        <div class="attack-sources" id="attackSources">
+                            <!-- Will be populated dynamically -->
+                        </div>
+                    </div>
+                    <div class="stats-card">
+                        <h3>Rule Effectiveness</h3>
+                        <div class="rule-effectiveness" id="ruleEffectiveness">
+                            <!-- Will be populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div id="settings" class="tab-content">
+                <div class="settings-header">
+                    <h2>WAF Configuration</h2>
+                </div>
+                <div class="settings-grid">
+                    <div class="settings-card">
+                        <h3>General Settings</h3>
+                        <form class="settings-form">
+                            <div class="form-group">
+                                <label class="form-label">WAF Mode</label>
+                                <select class="form-control" id="wafMode">
+                                    <option value="monitor">Monitor Only</option>
+                                    <option value="protect" selected>Protect</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Log Level</label>
+                                <select class="form-control" id="logLevel">
+                                    <option value="info" selected>Info</option>
+                                    <option value="warn">Warning</option>
+                                    <option value="error">Error</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Default Rate Limit (requests/minute)</label>
+                                <input type="number" class="form-control" id="defaultRateLimit" value="100">
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3>IP Management</h3>
+                        <div class="ip-management">
+                            <div class="form-group">
+                                <label class="form-label">Add to Whitelist</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="whitelistIp" placeholder="Enter IP address">
+                                    <button class="btn btn--primary" id="addWhitelistBtn">Add</button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Add to Blacklist</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="blacklistIp" placeholder="Enter IP address">
+                                    <button class="btn btn--primary" id="addBlacklistBtn">Add</button>
+                                </div>
+                            </div>
+                            <div class="ip-lists">
+                                <div class="ip-list">
+                                    <h4>Whitelisted IPs</h4>
+                                    <ul id="whitelistList"></ul>
+                                </div>
+                                <div class="ip-list">
+                                    <h4>Blacklisted IPs</h4>
+                                    <ul id="blacklistList"></ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Test Tab -->
+            <div id="test" class="tab-content">
+                <div class="test-header">
+                    <h2>WAF Testing Environment</h2>
+                    <p>Test your WAF configuration with simulated requests</p>
+                </div>
+                <div class="test-grid">
+                    <div class="test-card">
+                        <h3>Request Simulator</h3>
+                        <form class="test-form">
+                            <div class="form-group">
+                                <label class="form-label">Request URL</label>
+                                <input type="text" class="form-control" id="testUrl" placeholder="/api/users">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">HTTP Method</label>
+                                <select class="form-control" id="testMethod">
+                                    <option value="GET">GET</option>
+                                    <option value="POST">POST</option>
+                                    <option value="PUT">PUT</option>
+                                    <option value="DELETE">DELETE</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Source IP</label>
+                                <input type="text" class="form-control" id="testIp" placeholder="192.168.1.100">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">User Agent</label>
+                                <input type="text" class="form-control" id="testUserAgent" placeholder="Mozilla/5.0...">
+                            </div>
+                            <button type="button" class="btn btn--primary" id="testRequestBtn">Test Request</button>
+                        </form>
+                    </div>
+
+                    <div class="test-card">
+                        <h3>Pre-built Attack Tests</h3>
+                        <div class="attack-tests">
+                            <button class="btn btn--outline test-attack-btn" data-attack="sql">Test SQL Injection</button>
+                            <button class="btn btn--outline test-attack-btn" data-attack="xss">Test XSS Attack</button>
+                            <button class="btn btn--outline test-attack-btn" data-attack="path">Test Path Traversal</button>
+                            <button class="btn btn--outline test-attack-btn" data-attack="rate">Test Rate Limiting</button>
+                        </div>
+                    </div>
+
+                    <div class="test-card">
+                        <h3>Test Results</h3>
+                        <div class="test-results" id="testResults">
+                            <p>No tests run yet. Use the simulator above to test your WAF configuration.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Modal for Add/Edit Rule -->
+        <div class="modal hidden" id="ruleModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="ruleModalTitle">Add Custom Rule</h3>
+                    <button class="modal-close" id="closeRuleModal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="ruleForm">
+                        <div class="form-group">
+                            <label class="form-label">Rule Name</label>
+                            <input type="text" class="form-control" id="ruleName" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Rule Type</label>
+                            <select class="form-control" id="ruleType" required>
+                                <option value="pattern_match">Pattern Match</option>
+                                <option value="rate_limit">Rate Limit</option>
+                                <option value="file_extension">File Extension</option>
+                                <option value="ip_block">IP Block</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="patternGroup">
+                            <label class="form-label">Pattern (Regex)</label>
+                            <input type="text" class="form-control" id="rulePattern" placeholder="/malicious_pattern/i">
+                        </div>
+                        <div class="form-group hidden" id="rateLimitGroup">
+                            <label class="form-label">Requests per Minute</label>
+                            <input type="number" class="form-control" id="rateLimit" min="1" value="100">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Severity</label>
+                            <select class="form-control" id="ruleSeverity">
+                                <option value="low">Low</option>
+                                <option value="medium">Medium</option>
+                                <option value="high">High</option>
+                                <option value="critical">Critical</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" id="ruleDescription" rows="3"></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn--primary">Save Rule</button>
+                            <button type="button" class="btn btn--outline" id="cancelRuleBtn">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
